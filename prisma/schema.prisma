@@ -1,0 +1,149 @@
+// prisma/schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mongodb"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CLIENT
+  OWNER
+  ADMIN
+}
+
+enum ReservationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  CANCELLED
+  COMPLETED
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+  BANNED
+}
+
+enum QuadStatus {
+  ACTIVE
+  INACTIVE
+  PENDING_VALIDATION
+  REJECTED
+}
+
+model User {
+  id          String      @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  email       String      @unique
+  password    String
+  phone       String?
+  avatar      String?
+  role        Role        @default(CLIENT)
+  status      UserStatus  @default(ACTIVE)
+  isVerified  Boolean     @default(false)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  // Relations
+  ownedQuads      Quad[]
+  clientReservations Reservation[] @relation("ClientReservations")
+  ownerReservations  Reservation[] @relation("OwnerReservations")
+  sentMessages     Message[]    @relation("MessageSender")
+
+  @@map("users")
+}
+
+model Quad {
+  id            String     @id @default(auto()) @map("_id") @db.ObjectId
+  ownerId       String     @db.ObjectId
+  title         String
+  description   String
+  brand         String
+  model         String
+  year          Int
+  engine        String
+  power         Int        // en CV
+  pricePerDay   Float
+  pricePerHour  Float?
+  location      String
+  address       String?
+  latitude      Float?
+  longitude     Float?
+  images        String[]   // URLs des images
+  features      String[]   // fonctionnalités disponibles
+  status        QuadStatus @default(PENDING_VALIDATION)
+  isAvailable   Boolean    @default(true)
+  minRental     Int        @default(1) // durée minimum en heures
+  maxRental     Int?       // durée maximum en heures
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+
+  // Relations
+  owner         User       @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  reservations  Reservation[]
+
+  @@map("quads")
+}
+
+model Reservation {
+  id            String            @id @default(auto()) @map("_id") @db.ObjectId
+  clientId      String            @db.ObjectId
+  ownerId       String            @db.ObjectId
+  quadId        String            @db.ObjectId
+  startDate     DateTime
+  endDate       DateTime
+  duration      Int               // durée en heures
+  totalPrice    Float
+  status        ReservationStatus @default(PENDING)
+  message       String?
+  clientNotes   String?
+  ownerNotes    String?
+  createdAt     DateTime          @default(now())
+  updatedAt     DateTime          @updatedAt
+
+  // Relations
+  client        User              @relation("ClientReservations", fields: [clientId], references: [id])
+  owner         User              @relation("OwnerReservations", fields: [ownerId], references: [id])
+  quad          Quad              @relation(fields: [quadId], references: [id])
+  conversation  Conversation?
+
+  @@map("reservations")
+}
+
+model Conversation {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  reservationId String?  @db.ObjectId @unique
+  participantIds String[] @db.ObjectId // IDs des utilisateurs
+  lastMessage   String?
+  lastMessageAt DateTime?
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Relations
+  reservation   Reservation? @relation(fields: [reservationId], references: [id])
+  messages      Message[]
+
+  @@map("conversations")
+}
+
+model Message {
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  conversationId String   @db.ObjectId
+  senderId       String   @db.ObjectId
+  content        String
+  isRead         Boolean  @default(false)
+  messageType    String   @default("text") // text, image, file
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  // Relations
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  sender         User         @relation("MessageSender", fields: [senderId], references: [id])
+
+  @@map("messages")
+}
