@@ -21,27 +21,27 @@ export default function Navbar() {
 
     return (
         <nav className="bg-gradient-to-r from-orange-600 to-red-600 text-white shadow-lg fixed w-full z-50">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                <div className="flex justify-between items-center h-20">
+            <div className=" px-4 sm:px-6 lg:px-8">
+                <div className="flex justify-between  h-20">
                     {/* Logo */}
                     <button onClick={() => handleNavigation('#accueil')} className="flex items-center space-x-2 hover:opacity-80 transition">
                         <div className="w-12 h-12 bg-white rounded-full flex items-center justify-center">
-                            <span className="text-orange-600 font-bold text-xl">A</span>
+                            <span className="text-orange-600 font-bold text-xl">QD</span>
                         </div>
-                        <span className="text-2xl font-bold">AmQuad</span>
+                        <span className="text-2xl font-bold">Quadrama</span>
                     </button>
 
                     {/* Desktop Menu - Only show on non-admin pages */}
                     {!isAdminPage && (
-                        <div className="hidden md:flex items-center space-x-8">
+                        <div className="hidden md:flex items-center text-xl space-x-9">
                             <button onClick={() => handleNavigation('#accueil')} className="hover:text-orange-200 transition font-medium">Accueil</button>
                             <button onClick={() => handleNavigation('#forfaits')} className="hover:text-orange-200 transition font-medium">Forfaits</button>
                             <button onClick={() => handleNavigation('#galerie')} className="hover:text-orange-200 transition font-medium">Galerie</button>
                             <button onClick={() => handleNavigation('#reserver')} className="hover:text-orange-200 transition font-medium">Réserver</button>
                             <button onClick={() => handleNavigation('#contact')} className="hover:text-orange-200 transition font-medium">Contact</button>
-                            <a href="tel:+221773546426" className="flex items-center hover:text-orange-200 transition">
+                            <a href="tel:+221784541151" className="flex items-center hover:text-orange-200 transition">
                                 <Phone className="w-4 h-4 mr-2" />
-                                +221 77 354 64 26
+                                +221 784541151 / 780118223
                             </a>
                             <button
                                 onClick={() => handleNavigation('/adhesion')}

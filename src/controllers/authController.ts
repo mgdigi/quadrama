@@ -23,7 +23,6 @@ export async function registerClient(req: NextRequest) {
   }
 }
 
-// Contrôleur pour l'inscription propriétaire
 export async function registerOwner(req: NextRequest) {
   try {
     const body = await req.json();

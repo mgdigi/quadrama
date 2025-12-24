@@ -4,7 +4,7 @@ import { RegisterClientInput, RegisterOwnerInput, LoginInput } from '../schemas/
 import { UserModel, UserProfile, User } from '../models/userModel';
 
 export class AuthService {
-  // Inscription client
+
   static async registerClient(data: RegisterClientInput): Promise<{ user: UserProfile; token: string }> {
     try {
      
@@ -13,10 +13,8 @@ export class AuthService {
         throw new Error('Cet email est déjà utilisé');
       }
 
-      // Créer l'utilisateur
       const user = await UserModel.createClient(data);
 
-      // Générer le token JWT
       const token = this.generateToken(user.id, user.email, user.role);
 
       const userProfile: UserProfile = {
@@ -39,19 +37,15 @@ export class AuthService {
     }
   }
 
-  // Inscription propriétaire
   static async registerOwner(data: RegisterOwnerInput): Promise<{ user: UserProfile; token: string }> {
     try {
-      // Vérifier si l'email existe déjà
       const existingUser = await UserModel.findByEmail(data.email);
       if (existingUser) {
         throw new Error('Cet email est déjà utilisé');
       }
 
-      // Créer l'utilisateur
       const user = await UserModel.createOwner(data);
 
-      // Générer le token JWT
       const token = this.generateToken(user.id, user.email, user.role);
 
       const userProfile: UserProfile = {
@@ -74,10 +68,9 @@ export class AuthService {
     }
   }
 
-  // Connexion
+
   static async login(data: LoginInput): Promise<{ user: UserProfile; token: string }> {
     try {
-      // Trouver l'utilisateur par email avec le mot de passe
       const user = await UserModel.findByEmailWithPassword(data.email);
 
       if (!user) {
@@ -118,7 +111,6 @@ export class AuthService {
     }
   }
 
-  // Connexion admin
   static async adminLogin(data: LoginInput): Promise<{ user: UserProfile; token: string }> {
     try {
       // Trouver l'utilisateur par email avec le mot de passe
@@ -193,7 +185,7 @@ export class AuthService {
     }
   }
 
-  // Mise à jour du profil
+  
   static async updateProfile(userId: string, data: { name?: string; phone?: string; avatar?: string }): Promise<UserProfile> {
     try {
       const userProfile = await UserModel.updateProfile(userId, data);
@@ -204,7 +196,7 @@ export class AuthService {
     }
   }
 
-  // Changement de mot de passe
+
   static async changePassword(userId: string, currentPassword: string, newPassword: string): Promise<void> {
     try {
       const user = await UserModel.findById(userId);
@@ -212,7 +204,7 @@ export class AuthService {
         throw new Error('Utilisateur non trouvé');
       }
 
-      // Récupérer l'utilisateur avec le mot de passe pour la vérification
+     
       const userWithPassword = await UserModel.findByEmailWithPassword(user.email);
       if (!userWithPassword) {
         throw new Error('Utilisateur non trouvé');
@@ -230,7 +222,7 @@ export class AuthService {
     }
   }
 
-  // Vérification de l'email
+
   static async verifyEmail(userId: string): Promise<UserProfile> {
     try {
       return await UserModel.verifyEmail(userId);
@@ -240,7 +232,7 @@ export class AuthService {
     }
   }
 
-  // Récupération de tous les utilisateurs (admin)
+  
   static async getAllUsers(): Promise<UserProfile[]> {
     try {
       return await UserModel.getAllUsers();
@@ -250,12 +242,22 @@ export class AuthService {
     }
   }
 
-  // Mise à jour du statut utilisateur (admin)
+ 
   static async updateUserStatus(userId: string, status: 'ACTIVE' | 'SUSPENDED' | 'BANNED'): Promise<UserProfile> {
     try {
       return await UserModel.updateUserStatus(userId, status);
     } catch (error) {
       console.error('Erreur lors de la mise à jour du statut utilisateur:', error);
+      throw error;
+    }
+  }
+
+  static async getUserByEmail(email: string): Promise<User | null> {
+    try{
+      const user = await UserModel.findByEmail(email);
+      return user;
+    }catch(error){
+      console.error('Erreur lors de la récupération de l\'utilisateur par email:', error);
       throw error;
     }
   }

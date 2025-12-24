@@ -9,14 +9,13 @@ import EntrepriseCard from "@/components/EntrepriseCard";
 import MediaGallery from "@/components/MediaGallery";
 import LocationCard from "@/components/localite";
 import FilterBar from "@/components/filtre";
+import { useQuadsContext } from "@/context";
 
 export default function QuadRentalApp() {
-  const [openAdmin, setOpenAdmin] = useState(null);
+  const { quads, isLoading, error, fetchQuads } = useQuadsContext();
   const [selectedLocation, setSelectedLocation] = useState<string | null>(null);
-  const [premiumQuads, setPremiumQuads] = useState<any[]>([]);
   const [filteredQuads, setFilteredQuads] = useState<any[]>([]);
   const [admins, setAdmins] = useState<any[]>([]);
-  const [loading, setLoading] = useState(true);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   useEffect(() => {
@@ -24,112 +23,50 @@ export default function QuadRentalApp() {
       if (videoRef.current) {
         try {
           await videoRef.current.play();
-          console.log('Video playing successfully');
         } catch (error) {
-          console.log('Video autoplay failed, showing first frame:', error);
+          console.log('Video autoplay failed');
         }
       }
     };
-
-    // Try to play after a short delay to ensure video is loaded
     const timer = setTimeout(playVideo, 1000);
     return () => clearTimeout(timer);
   }, []);
 
+  // Charger les propriétaires
   useEffect(() => {
-    const mockQuadsData = {
-      success: true,
-      data: [
-        {
-          id: "1",
-          title: "Yamaha Raptor 700",
-          brand: "Yamaha",
-          location: "Dakar",
-          pricePerDay: 50000,
-          engine: "700cc",
-          year: 2022,
-          images: ["https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400"]
-        },
-        {
-          id: "2",
-          title: "Honda TRX 450R",
-          brand: "Honda",
-          location: "Saint-Louis",
-          pricePerDay: 45000,
-          engine: "450cc",
-          year: 2021,
-          images: ["https://images.unsplash.com/photo-1558980663-3685c1d673c4?w=400"]
-        },
-        {
-          id: "3",
-          title: "Kawasaki KFX 450R",
-          brand: "Kawasaki",
-          location: "Ziguinchor",
-          pricePerDay: 55000,
-          engine: "450cc",
-          year: 2023,
-          images: ["https://images.unsplash.com/photo-1503376780353-7e6692767b70?w=400"]
+    const fetchOwners = async () => {
+      try {
+        const response = await fetch('/api/owners');
+        const data = await response.json();
+        if (data.success) {
+          setAdmins(data.data);
         }
-      ]
+      } catch (err) {
+        console.error('Erreur chargement propriétaires:', err);
+      }
     };
-
-    const mockOwnersData = {
-      success: true,
-      data: [
-        {
-          id: "1",
-          name: "Quad Dakar Adventures",
-          sector: "Tourisme",
-          location: "Dakar",
-          quads: 15
-        },
-        {
-          id: "2",
-          name: "Saint-Louis Quad Rentals",
-          sector: "Location",
-          location: "Saint-Louis",
-          quads: 8
-        },
-        {
-          id: "3",
-          name: "Ziguinchor Off-Road",
-          sector: "Aventure",
-          location: "Ziguinchor",
-          quads: 12
-        }
-      ]
-    };
-
-    // Set mock quads
-    if (mockQuadsData.success) {
-      const transformedQuads = mockQuadsData.data.map((quad: any) => ({
-        id: quad.id,
-        name: quad.title,
-        type: quad.brand,
-        location: quad.location,
-        price: quad.pricePerDay,
-        engine: quad.engine,
-        transmission: "Manual",
-        year: quad.year.toString(),
-        image: quad.images && quad.images.length > 0 ? quad.images[0] : undefined,
-        rating: 4.5,
-        reviews: 10
-      }));
-      setPremiumQuads(transformedQuads);
-    }
-
-    // Set mock owners
-    if (mockOwnersData.success) {
-      setAdmins(mockOwnersData.data);
-    }
-
-    setLoading(false);
+    fetchOwners();
   }, []);
 
-  // Initialize filtered quads when premium quads are loaded
+  // Transformer les quads pour le format QuadCard
+  const premiumQuads = quads.map((quad: any) => ({
+    id: quad.id,
+    name: quad.title,
+    type: quad.brand,
+    location: quad.location,
+    price: quad.pricePerDay,
+    engine: quad.engine,
+    transmission: "Manual",
+    year: quad.year?.toString(),
+    image: quad.images?.[0],
+    rating: 4.5,
+    reviews: 10
+  }));
+
+  // Mettre à jour les quads filtrés
   useEffect(() => {
     setFilteredQuads(premiumQuads);
-  }, [premiumQuads]);
+  }, [quads]);
 
   const locations = Array.from(new Set(premiumQuads.map(q => q.location))).map(location => {
     const quadsInLocation = premiumQuads.filter(q => q.location === location);

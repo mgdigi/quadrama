@@ -18,8 +18,10 @@ type Quad = {
   image?: string;
 };
 
-export default function QuadCard({ quad: propQuad, id, context }: { quad?: Quad; id?: number; context?: string }) {
+export default function QuadCard({ quad: propQuad, id, context }: { quad?: Quad; id?: string | number; context?: string }) {
   const [isFavorite, setIsFavorite] = useState(false);
+
+  const DEFAULT_QUAD_IMAGE = 'https://images.unsplash.com/photo-1558980663-3685c1d673c4?w=800&h=600&fit=crop';
 
   const defaultQuad: Quad = {
     name: 'Yamaha Raptor 700R',
@@ -31,19 +33,23 @@ export default function QuadCard({ quad: propQuad, id, context }: { quad?: Quad;
     reviews: 127,
     price: 65,
     verified: true,
-    image: 'https://images.unsplash.com/photo-1558980663-3685c1d673c4?w=800&h=600&fit=crop'
+    image: DEFAULT_QUAD_IMAGE
   };
 
   const quad = propQuad ? { ...defaultQuad, ...propQuad } : defaultQuad;
   const ratingValue = Math.floor(quad.rating ?? 0);
+  const imageUrl = quad.image && quad.image.trim() !== '' ? quad.image : DEFAULT_QUAD_IMAGE;
 
   return (
     <div className="bg-white rounded-2xl shadow-lg overflow-hidden w-full max-w-sm h-96 hover:shadow-xl transition-shadow mx-auto">
       <div className="relative w-full h-40">
         <img
-          src={quad.image}
+          src={imageUrl}
           alt={quad.name}
           className="w-full h-full object-cover"
+          onError={(e) => {
+            e.currentTarget.src = DEFAULT_QUAD_IMAGE;
+          }}
         />
 
         {/* Badge Best Seller */}

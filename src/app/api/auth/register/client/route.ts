@@ -2,10 +2,10 @@
 import { NextRequest, NextResponse } from 'next/server';
 import * as bcrypt from 'bcryptjs';
 import * as jwt from 'jsonwebtoken';
-import { prisma } from  '@/src/lib/prisma';
-import { z } from 'zod';
-import { registerClientSchema } from '@/src/schemas/auth';
-import { UserModel } from '@/src/models/userModel';
+import { AuthService } from '@/services/auth';
+import { registerClientSchema } from '@/schemas/auth';
+import { UserModel } from '@/models/userModel';
+
 
 
 export async function POST(req: NextRequest) {
@@ -14,7 +14,7 @@ export async function POST(req: NextRequest) {
     
     const validatedData = registerClientSchema.parse(body);
     
-    const existingUser = await UserModel.findByEmail(validatedData.email);
+    const existingUser = await AuthService.getUserByEmail(validatedData.email);
 
     if (existingUser) {
       return NextResponse.json({

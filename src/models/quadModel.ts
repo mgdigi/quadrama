@@ -2,7 +2,6 @@ import { z } from "zod";
 import prisma from "../lib/prisma";
 import { QuadInput } from "../schemas/quad";
 
-// Types pour les enums de Prisma
 export type Role = 'CLIENT' | 'OWNER' | 'ADMIN';
 export type QuadStatus = 'ACTIVE' | 'INACTIVE' | 'PENDING_VALIDATION' | 'REJECTED';
 export type UserStatus = 'ACTIVE' | 'SUSPENDED' | 'BANNED';

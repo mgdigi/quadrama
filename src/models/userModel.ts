@@ -65,7 +65,7 @@ export class UserModel {
 
   static async findByEmailWithPassword(email: string): Promise<User | null> {
     try {
-      // Cette méthode inclut le mot de passe pour l'authentification
+      
       const user = await prisma.user.findUnique({
         where: { email },
         select: {
